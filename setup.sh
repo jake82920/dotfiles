@@ -50,8 +50,21 @@ full)
     echo "==> Installing dnf.conf"
     run sudo cp dnf/dnf.conf /etc/dnf/dnf.conf
 
-    echo "==> Installing packages"
-    run sudo dnf install neovim clangd ripgrep fd-find gvfs tmux yakuake
+    echo "==> Enabling RPM Fusion"
+    run sudo dnf install \
+        https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
+        https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+
+    echo "==> Installing multimedia codecs"
+    run sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+    run sudo dnf update @multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin
+
+    echo "==> Installing tools"
+    run sudo dnf upgrade
+    run sudo dnf install neovim clangd gcc gdb make ripgrep fd-find gvfs tmux yakuake
+
+    echo "==> Enabling Flathub"
+    run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
     echo "==> Enabling sshd"
     run sudo systemctl enable --now sshd
