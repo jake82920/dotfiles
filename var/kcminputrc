@@ -1,0 +1,11 @@
+[Libinput][1133][49277][Logitech Gaming Mouse G502]
+PointerAccelerationProfile=1
+
+[Libinput][1739][52990][SYNA2BA6:00 06CB:CEFE Touchpad]
+LmrTapButtonMap=true
+NaturalScroll=true
+PointerAccelerationProfile=1
+
+[Mouse]
+X11LibInputXAccelProfileFlat=true
+cursorTheme=Breeze_Light

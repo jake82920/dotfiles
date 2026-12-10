@@ -1,0 +1,12 @@
+[0cfb511f-485c-4364-b744-d5488ba808b5]
+Description=Window settings for org.kde.konsole
+decorationpolicy=none
+decorationpolicyrule=4
+title=jake@juno — Konsole
+types=1
+wmclass=konsole org.kde.konsole
+wmclasscomplete=true
+wmclassmatch=1
+
+[General]
+Order=0cfb511f-485c-4364-b744-d5488ba808b5

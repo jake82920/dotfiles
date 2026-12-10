@@ -1,0 +1,7 @@
+[user]
+	email = jdsteffen03@protonmail.com
+	name = jake82920
+[core]
+	editor = nvim
+[init]
+	defaultBranch = main

@@ -1,0 +1,8 @@
+If:
+  PathMatch: .*\.cuh?
+CompileFlags:
+  Add:
+    - --cuda-path=/usr/local/cuda
+    - --cuda-gpu-arch=sm_89
+    - -Wno-unknown-cuda-version
+    - -isystem/usr/local/cuda/include/cccl
