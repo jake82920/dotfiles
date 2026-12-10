@@ -1,0 +1,12 @@
+[Desktops]
+Id_1=d4012bab-8804-4c62-a7ad-fce94d807191
+Id_2=deb2107a-a988-4636-b31b-fcf149a2c3c4
+Id_3=be87ec46-ef90-49db-a05d-4575e4b3651f
+Number=3
+Rows=1
+
+[Wayland]
+VirtualKeyboardMode=0
+
+[Xwayland]
+Scale=1.25

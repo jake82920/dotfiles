@@ -1,0 +1,7 @@
+[user]
+    email = js.outside@pm.me
+    name = jake82920
+[core]
+    editor = nvim
+[init]
+    defaultBranch = main

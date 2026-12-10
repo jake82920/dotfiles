@@ -1,0 +1,5 @@
+BasedOnStyle: LLVM
+BreakBeforeBraces: Allman
+UseTab: Never
+IndentWidth: 4
+ColumnLimit: 110
