@@ -1,8 +1,5 @@
 #!/usr/bin/bash
 
-git clone https://github.com/jake82920/config
-
-cd config
 cp nvim var/yakuakerc ~/.config/
 cp tmux/.tmux.conf ~
 
