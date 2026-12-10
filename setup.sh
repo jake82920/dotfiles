@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-cp nvim var/yakuakerc ~/.config/
+cp -r nvim var/yakuakerc ~/.config/
 cp tmux/.tmux.conf ~
 
 sudo dnf install neovim clangd ripgrep fd-find gvfs tmux yakuake
