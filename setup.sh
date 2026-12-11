@@ -50,6 +50,10 @@ full)
     echo "==> Installing dnf.conf"
     run sudo cp dnf/dnf.conf /etc/dnf/dnf.conf
 
+    echo "==> Setting login screen wallpaper"
+    run sudo install -Dm644 Theme/minecraftdirtbackground.png /var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
+    run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
+
     echo "==> Enabling RPM Fusion"
     run sudo dnf install \
         https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
@@ -59,9 +63,8 @@ full)
     run sudo dnf swap ffmpeg-free ffmpeg --allowerasing
     run sudo dnf update @multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin
 
-    echo "==> Installing tools"
-    run sudo dnf upgrade
-    run sudo dnf install neovim clangd gcc gdb make ripgrep fd-find gvfs tmux yakuake
+    echo "==> Installing packages"
+    run sudo dnf install neovim clangd gcc gdb ripgrep fd-find gvfs tmux yakuake
 
     echo "==> Enabling Flathub"
     run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
