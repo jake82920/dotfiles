@@ -31,6 +31,7 @@ full)
     run cp -r nvim ~/.config/
     run cp -r Theme/ ~/Pictures/
     run mkdir -p ~/Workbench
+    run kwriteconfig6 --file ~/Workbench/.directory --group "Desktop Entry" --key Icon utilities-terminal
 
     echo "==> Installing Firefox layout"
     for p in ~/.config/mozilla/firefox/*/prefs.js ~/.mozilla/firefox/*/prefs.js; do

@@ -115,7 +115,7 @@
   <title>Workbench</title>
   <info>
    <metadata owner="http://freedesktop.org">
-    <bookmark:icon name="folder-script"/>
+    <bookmark:icon name="utilities-terminal"/>
    </metadata>
    <metadata owner="http://www.kde.org">
     <ID>1796937947/0</ID>
