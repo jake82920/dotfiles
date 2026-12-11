@@ -42,7 +42,7 @@ full)
     [ -n "$act" ] && run sed -i "s/^activityId=.\+/activityId=$act/" ~/.config/plasma-org.kde.plasma.desktop-appletsrc
 
     echo "==> Fixing home paths"
-    run sed -i "s|/home/jake|$HOME|g" ~/.local/share/user-places.xbel ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/.config/kscreenlockerrc
+    run sed -i "s|/home/jake|$HOME|g" ~/.local/share/user-places.xbel ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/.config/kscreenlockerrc ~/.local/share/konsole/Linus.colorscheme
 
     echo "==> Starting plasmashell"
     run systemctl --user start plasma-plasmashell
@@ -64,7 +64,7 @@ full)
     run sudo dnf update @multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin
 
     echo "==> Installing packages"
-    run sudo dnf install neovim clangd gcc gdb ripgrep fd-find gvfs tmux yakuake
+    run sudo dnf install neovim clangd gcc gdb ripgrep fd-find gvfs tmux yakuake gh
 
     echo "==> Enabling Flathub"
     run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
