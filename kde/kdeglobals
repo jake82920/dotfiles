@@ -1,4 +1,5 @@
-# Colors and theme come from Breeze Dark (setup.sh applies it).
+# File dialogs: typed path, hidden files shown, newest first.
+# Colors and theme are Aurora's defaults (Breeze Dark), so none are stored here.
 
 [General]
 TerminalApplication=konsole
@@ -6,8 +7,6 @@ TerminalService=org.kde.konsole.desktop
 
 [KFileDialog Settings]
 Breadcrumb Navigation=false
-Show Inline Previews=true
 Show hidden files=true
 Sort by=Date
 Sort reversed=true
-View Style=DetailTree

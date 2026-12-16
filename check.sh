@@ -49,7 +49,7 @@ if [ "$mode" = aurora ]; then
 
     echo "==> Desktop"
     appletsrc=~/.config/plasma-org.kde.plasma.desktop-appletsrc
-    check "Breeze Dark"                 '[ "$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)" = org.kde.breezedark.desktop ]'
+    check "white cursor"                '[ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" = Breeze_Light ]'
     check "no panels"                   '! grep -qE "^formfactor=(2|3)$" "$appletsrc"'
     check "desktop wallpaper"           'grep -q "^Image=.*minecraftdirtbackground.png" "$appletsrc"'
     check "notifications widget"        'grep -q "^plugin=org.kde.plasma.notifications$" "$appletsrc"'

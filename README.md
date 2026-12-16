@@ -27,8 +27,8 @@ only what differs from the defaults:
 | `firefox/user.js` | toolbar layout, vertical tabs | copied into the profile, applied on every launch |
 | `Theme/` | wallpapers | copied to `~/.local/share/wallpapers` |
 
-`$HOME` in a `kde/` file is expanded on merge. The colors come from Breeze
-Dark, which `setup.sh` applies, so they are not stored here.
+`$HOME` in a `kde/` file is expanded on merge. The theme is Aurora's default
+(Breeze Dark); only the cursor is changed, to white (Breeze_Light).
 
 ## portable
 

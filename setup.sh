@@ -149,8 +149,10 @@ kwin_rule_order() {
 kde_configs() {
     local f name
 
-    echo "==> Applying Breeze Dark"
-    run plasma-apply-lookandfeel --apply org.kde.breezedark.desktop
+    # Aurora's own theme stays. Only the cursor changes: applying it this way
+    # (rather than writing kcminputrc) also syncs it to GTK apps like Firefox.
+    echo "==> White cursor"
+    run plasma-apply-cursortheme Breeze_Light
 
     echo "==> Copying wallpapers and Konsole profile"
     run mkdir -p "$WALLPAPERS" ~/.local/share/konsole
