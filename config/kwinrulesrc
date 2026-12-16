@@ -8,4 +8,4 @@ wmclasscomplete=true
 wmclassmatch=1
 
 [General]
-Order=0cfb511f-485c-4364-b744-d5488ba808b5
+Order=chrome-dev,steam-flathub-fix,chrome-fix,0cfb511f-485c-4364-b744-d5488ba808b5

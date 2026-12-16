@@ -23,6 +23,14 @@ check "no hardcoded /home/jake"     '! grep -q "/home/jake" ~/.config/plasma-org
 check "Konsole: no title bar"       'grep -q "^decorationpolicyrule=2" ~/.config/kwinrulesrc'
 check "Konsole: toolbars hidden"    'grep -q "^State=" ~/.local/state/konsolestaterc'
 check "Konsole: profile"            'grep -q "DefaultProfile=LinuxTechTips.profile" ~/.config/konsolerc'
+check "Aurora theme (no Breeze Dark override)" '! grep -q "^LookAndFeelPackage=org.kde.breezedark" ~/.config/kdeglobals'
+check "three virtual desktops"      '[ "$(kreadconfig6 --file kwinrc --group Desktops --key Number)" = 3 ]'
+check "Konsole window rule active"  'kreadconfig6 --file kwinrulesrc --group General --key Order | grep -q 0cfb511f-485c-4364-b744-d5488ba808b5'
+if [ -e /run/ostree-booted ]; then
+    check "Aurora window rules kept" 'kreadconfig6 --file kwinrulesrc --group General --key Order | grep -q steam-flathub-fix'
+fi
+check "KRunner on Meta"             'kreadconfig6 --file kglobalshortcutsrc --group services --group org.kde.krunner.desktop --key _launch | grep -q "^Meta"'
+check "Meta+H tiles left"           'kreadconfig6 --file kglobalshortcutsrc --group kwin --key "Window Quick Tile Left" | grep -q "^Meta+H"'
 check "KRunner: docked at top"      'grep -q "^FreeFloating=false" ~/.config/krunnerrc'
 check "login wallpaper"             'grep -q minecraft /etc/plasmalogin.conf'
 check "sshd enabled"                'systemctl is-enabled sshd'

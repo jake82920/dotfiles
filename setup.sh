@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 
 DRY=
 [ "$1" = dry ] && DRY=1
@@ -62,6 +62,12 @@ run sed -i "s|/home/jake|$HOME|g" ~/.local/share/user-places.xbel ~/.config/plas
 echo "==> Starting plasmashell"
 run systemctl --user start plasma-plasmashell
 
+# KWin rereads kwinrc and the window rules now. Shortcuts load at the next
+# login: the shortcut daemon runs inside KWin and keeps the old ones in memory
+# until then, so log out right after this script, before changing any settings.
+echo "==> Reloading KWin settings"
+run gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure
+
 echo "==> Setting login screen wallpaper"
 run sudo install -Dm644 Theme/minecraftdirtbackground.png /var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
 run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
@@ -73,12 +79,16 @@ run git config --global user.email 137302030+jake82920@users.noreply.github.com
 echo "==> Enabling sshd"
 run sudo systemctl enable --now sshd
 
-echo "==> Installing JetBrainsMono Nerd Font"
-run mkdir -p ~/.local/share/fonts/JetBrainsMonoNerd
-run cd ~/.local/share/fonts/JetBrainsMonoNerd
-run curl -fLO https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
-run unzip -o JetBrainsMono.zip
-run rm JetBrainsMono.zip
-run fc-cache -f
+if fc-list | grep -qi "JetBrainsMono Nerd"; then
+    echo "==> JetBrainsMono Nerd Font already installed"
+else
+    echo "==> Installing JetBrainsMono Nerd Font"
+    font=~/.local/share/fonts/JetBrainsMonoNerd
+    run mkdir -p "$font"
+    run curl -fL -o "$font/JetBrainsMono.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
+    run unzip -o -q "$font/JetBrainsMono.zip" -d "$font"
+    run rm "$font/JetBrainsMono.zip"
+    run fc-cache -f
+fi
 
-echo "==> Done. Log out and back in to finish."
+echo "==> Done. Log out now and back in to finish (shortcuts apply at login)."
