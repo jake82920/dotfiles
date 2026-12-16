@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+
+systemd-inhibit --what=idle:sleep:shutdown:handle-lid-switch --why="caffeine" sleep infinity

@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+
+while getopts "avp" opt; do
+    case "$opt" in
+        a|v) verbose=true ;;
+        p) percentage=true ;;
+
+    esac
+done
+
+if [[ "$verbose" == true ]]; then
+    upower -i $(upower -e | grep BAT)
+elif [[ "$percentage" == true ]]; then
+    upower -i $(upower -e | grep BAT) | awk '/percentage:/ {print $2}'
+else
+    upower -i $(upower -e | grep BAT) | grep percentage
+fi
