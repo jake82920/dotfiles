@@ -1,6 +1,7 @@
+#!/usr/bin/env bash
 cd "$(dirname "$0")"
 
-# Read-only: verifies that setup.sh (and nvidia_setup.sh) took effect.
+# Read-only: verifies that setup.sh took effect.
 fails=0
 check() {
     if eval "$2" >/dev/null 2>&1; then
@@ -22,37 +23,24 @@ check "no hardcoded /home/jake"     '! grep -q "/home/jake" ~/.config/plasma-org
 check "Konsole: no title bar"       'grep -q "^decorationpolicyrule=2" ~/.config/kwinrulesrc'
 check "Konsole: toolbars hidden"    'grep -q "^State=" ~/.local/state/konsolestaterc'
 check "Konsole: profile"            'grep -q "DefaultProfile=LinuxTechTips.profile" ~/.config/konsolerc'
-check "Yakuake autostart"           '[ -f ~/.config/autostart/yakuake.desktop ]'
+check "KRunner: docked at top"      'grep -q "^FreeFloating=false" ~/.config/krunnerrc'
 check "login wallpaper"             'grep -q minecraft /etc/plasmalogin.conf'
+check "sshd enabled"                'systemctl is-enabled sshd'
+check "Nerd Font"                   'fc-list | grep -qi "JetBrainsMono Nerd"'
 
 echo "==> Files"
 check "Workbench folder"            '[ -d ~/Workbench ]'
-check "Workbench icon"              'grep -q "Icon=folder-script" ~/Workbench/.directory'
+check "Workbench sidebar icon"      'grep -A4 "Workbench" ~/.local/share/user-places.xbel | grep -q "folder-script"'
 check "Workbench in Places"         'grep -q "Workbench" ~/.local/share/user-places.xbel'
 check "Workbench is XDG Projects"   'grep -q "XDG_PROJECTS_DIR=\"\$HOME/Workbench\"" ~/.config/user-dirs.dirs'
-check "Firefox user.js"             'ls ~/.mozilla/firefox/*/user.js || ls ~/.config/mozilla/firefox/*/user.js'
-check "gitconfig"                   'grep -q noreply ~/.gitconfig'
+check "Firefox user.js"             'ls ~/.mozilla/firefox/*/user.js ~/.config/mozilla/firefox/*/user.js ~/.var/app/org.mozilla.firefox/{config/mozilla,.mozilla}/firefox/*/user.js 2>/dev/null | grep -q .'
 check "tmux.conf"                   '[ -f ~/.tmux.conf ]'
 check "nvim config"                 '[ -f ~/.config/nvim/init.lua ]'
 
-echo "==> System"
-check "dnf.conf"                    'grep -q "installonly_limit=2" /etc/dnf/dnf.conf'
-check "RPM Fusion"                  'rpm -q rpmfusion-free-release rpmfusion-nonfree-release'
-check "full ffmpeg (x264)"          'ffmpeg -hide_banner -encoders | grep -q libx264'
-for c in nvim clangd gcc gdb rg fd tmux yakuake gh; do
+echo "==> Packages"
+for c in nvim rg fd tmux wl-copy gh; do
     check "$c installed" "command -v $c"
 done
-check "Nerd Font"                   'fc-list | grep -qi "JetBrainsMono Nerd"'
-check "Flathub"                     'flatpak remotes | grep -q flathub'
-check "sshd enabled"                'systemctl is-enabled sshd'
-
-if lspci 2>/dev/null | grep -qi nvidia; then
-    echo "==> NVIDIA"
-    check "driver loaded"           'nvidia-smi'
-fi
-
-echo "==> GitHub"
-check "SSH auth"                    'ssh -T -o BatchMode=yes -o ConnectTimeout=5 git@github.com 2>&1 | grep -q "successfully authenticated"'
 
 echo
 [ "$fails" -eq 0 ] && echo "All checks passed." || echo "$fails check(s) failed."

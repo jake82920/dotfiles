@@ -134,8 +134,8 @@ ForegroundVisited=155,89,182
 
 [General]
 ColorSchemeHash=27363f5706202c1c8261fbda7381ddaab8ad48f3
-TerminalApplication=yakuake
-TerminalService=org.kde.yakuake.desktop
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
 
 [KDE]
 LookAndFeelPackage=org.kde.breezedark.desktop
