@@ -31,6 +31,7 @@ check "Nerd Font"                   'fc-list | grep -qi "JetBrainsMono Nerd"'
 echo "==> Files"
 check "Workbench folder"            '[ -d ~/Workbench ]'
 check "Workbench sidebar icon"      'grep -A4 "Workbench" ~/.local/share/user-places.xbel | grep -q "folder-script"'
+check "no Projects folder"           '[ ! -d ~/Projects ]'
 check "Workbench in Places"         'grep -q "Workbench" ~/.local/share/user-places.xbel'
 check "Workbench is XDG Projects"   'grep -q "XDG_PROJECTS_DIR=\"\$HOME/Workbench\"" ~/.config/user-dirs.dirs'
 check "Firefox user.js"             'ls ~/.mozilla/firefox/*/user.js ~/.config/mozilla/firefox/*/user.js ~/.var/app/org.mozilla.firefox/{config/mozilla,.mozilla}/firefox/*/user.js 2>/dev/null | grep -q .'

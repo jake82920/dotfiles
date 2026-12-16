@@ -40,6 +40,8 @@ run cp tmux/.tmux.conf ~/
 run cp -r nvim ~/.config/
 run cp -r Theme/ ~/Pictures/
 run mkdir -p ~/Workbench
+# Workbench replaces the default Projects folder; rmdir only removes it if empty.
+[ -d ~/Projects ] && run rmdir ~/Projects
 
 echo "==> Installing Firefox layout"
 for p in ~/.config/mozilla/firefox/*/prefs.js ~/.mozilla/firefox/*/prefs.js ~/.var/app/org.mozilla.firefox/{config/mozilla,.mozilla}/firefox/*/prefs.js; do
