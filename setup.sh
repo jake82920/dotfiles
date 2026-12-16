@@ -10,6 +10,9 @@
 #
 #   dry       Print each command instead of running it.
 #
+# Before changing anything, each run archives the home folder to
+# ~/setup-backups/<timestamp>/ (see backup below).
+#
 # Settings are added to the system, never swapped for it: KDE and git
 # settings are merged key by key into the existing files. Whole files are
 # copied only where this repo owns them (nvim, tmux, Konsole profile, ...).
@@ -36,6 +39,37 @@ CDEV_PKGS=(gcc gcc-c++ gdb make clang-tools-extra)
 CDEV_BINS=(gcc g++ gdb make clangd)
 
 WALLPAPERS=~/.local/share/wallpapers
+
+# Every run archives the home folder here before changing anything.
+BACKUPS=~/setup-backups
+
+# ---- backup -----------------------------------------------------------------
+
+# Archive the home folder, and the /etc files this script edits, into
+# $BACKUPS/<timestamp>/. Skips caches, the trash, earlier backups and podman's
+# container storage (rebuildable, and unreadable to tar under rootless podman).
+# Stops the setup if the archive cannot be written.
+backup() {
+    local dir rc
+    dir=$BACKUPS/$(date +%Y%m%d-%H%M%S)
+    echo "==> Archiving home folder to $dir"
+    run mkdir -p "$dir"
+    run tar -czf "$dir/home.tar.gz" -C "$HOME" \
+        --exclude=./setup-backups --exclude=./.cache \
+        --exclude=./.local/share/containers --exclude=./.local/share/Trash \
+        --exclude='./.var/app/*/cache' --warning=no-file-ignored .
+    rc=$?
+    # tar exits 1 when a file changed while being read (Plasma writes its
+    # config constantly): the archive is still usable. 2 is a real failure.
+    if [ "$rc" -gt 1 ]; then
+        echo "Backup failed (tar exit $rc). Nothing was changed."
+        exit 1
+    fi
+    if [ "$mode" = aurora ] && [ -f /etc/plasmalogin.conf ]; then
+        run sudo cp -a /etc/plasmalogin.conf "$dir/"
+    fi
+    echo "    Restore with: tar -xzf $dir/home.tar.gz -C ~"
+}
 
 # ---- portable ---------------------------------------------------------------
 
@@ -211,6 +245,7 @@ make_box() {
 
 case "$mode" in
 portable)
+    backup
     user_configs
     nerd_font
     warn_missing nvim tmux git rg fd curl unzip
@@ -221,10 +256,9 @@ aurora)
         echo "This is not an atomic (ostree) system. Use: $0 portable"
         exit 1
     fi
+    backup
     user_configs
     nerd_font
-    run mkdir -p ~/.config/clangd
-    run cp clangd/config.yaml ~/.config/clangd/
     kde_configs
     firefox_layout
     login_wallpaper

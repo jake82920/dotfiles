@@ -69,7 +69,6 @@ if [ "$mode" = aurora ]; then
     check "Workbench icon"              'grep -q "Icon=folder-script" ~/Workbench/.directory'
     check "Workbench in Places"         'grep -q "file://$HOME/Workbench\"" ~/.local/share/user-places.xbel'
     check "Workbench is XDG Projects"   'grep -q "XDG_PROJECTS_DIR=\"\$HOME/Workbench\"" ~/.config/user-dirs.dirs'
-    check "clangd config"               '[ -f ~/.config/clangd/config.yaml ]'
     check "Firefox user.js"             'ls ~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/user.js || ls ~/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/user.js || ls ~/.mozilla/firefox/*/user.js || ls ~/.config/mozilla/firefox/*/user.js'
 
     echo "==> Dev tools"

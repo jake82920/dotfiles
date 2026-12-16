@@ -35,7 +35,6 @@ vim.lsp.config('clangd', {
         'cpp',
         'objc',
         'objcpp',
-        'cuda',
     },
 })
 

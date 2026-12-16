@@ -10,7 +10,7 @@ machine:
 |---|---|---|
 | lua-language-server | Lua | Homebrew |
 | texlab | LaTeX | Homebrew |
-| clangd | C, C++, CUDA | distrobox `cdev` |
+| clangd | C, C++ | distrobox `cdev` |
 | lf | Lingua Franca | `java` plus the jar in `~/.local/share/nvim/lf-lsp/` |
 
 vimtex compiles with `latexmk` and views with `zathura`, both from the

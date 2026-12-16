@@ -6,6 +6,10 @@
 ./check.sh [aurora|portable]
 ```
 
+Each run first archives your home folder (minus caches and containers) to
+`~/setup-backups/<timestamp>/home.tar.gz`, and stops if that fails. Restore
+with `tar -xzf ~/setup-backups/<timestamp>/home.tar.gz -C ~`.
+
 `dry` prints the commands instead of running them. `check.sh` only reads, and
 exits with the number of failed checks.
 
