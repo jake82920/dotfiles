@@ -64,6 +64,10 @@ echo "==> Setting login screen wallpaper"
 run sudo install -Dm644 Theme/minecraftdirtbackground.png /var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
 run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
 
+echo "==> Setting git identity"
+run git config --global user.name jake82920
+run git config --global user.email 137302030+jake82920@users.noreply.github.com
+
 echo "==> Enabling sshd"
 run sudo systemctl enable --now sshd
 

@@ -34,6 +34,7 @@ check "Workbench sidebar icon"      'grep -A4 "Workbench" ~/.local/share/user-pl
 check "Workbench in Places"         'grep -q "Workbench" ~/.local/share/user-places.xbel'
 check "Workbench is XDG Projects"   'grep -q "XDG_PROJECTS_DIR=\"\$HOME/Workbench\"" ~/.config/user-dirs.dirs'
 check "Firefox user.js"             'ls ~/.mozilla/firefox/*/user.js ~/.config/mozilla/firefox/*/user.js ~/.var/app/org.mozilla.firefox/{config/mozilla,.mozilla}/firefox/*/user.js 2>/dev/null | grep -q .'
+check "git identity"                '[ "$(git config --global user.email)" = 137302030+jake82920@users.noreply.github.com ]'
 check "tmux.conf"                   '[ -f ~/.tmux.conf ]'
 check "nvim config"                 '[ -f ~/.config/nvim/init.lua ]'
 
