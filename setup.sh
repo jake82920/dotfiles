@@ -1,91 +1,244 @@
-cd "$(dirname "$0")"
+#!/usr/bin/env bash
+# Usage: ./setup.sh [aurora|portable] [dry]
+#
+#   portable  User-level configs only: tmux, git, nvim, Nerd Font.
+#             Needs no root and no particular distro.
+#   aurora    Everything in portable, plus KDE, Firefox, CLI tools from
+#             Homebrew and dev toolchains in distroboxes. Layers nothing onto
+#             the image: what must live on the host belongs in the custom
+#             image's Containerfile (see README).
+#
+#   dry       Print each command instead of running it.
+#
+# Settings are added to the system, never swapped for it: KDE and git
+# settings are merged key by key into the existing files. Whole files are
+# copied only where this repo owns them (nvim, tmux, Konsole profile, ...).
+cd "$(dirname "$0")" || exit 1
 
 mode=$1
 dry=$2
-[ -z "$mode" ] && read -rp "Setup [full/lite] [dry]: " mode dry
+[ -z "$mode" ] && read -rp "Setup [aurora/portable] [dry]: " mode dry
 DRY=
 [ "$dry" = dry ] && DRY=1
 
-# In dry mode, print each command instead of running it.
 run() {
     if [ -n "$DRY" ]; then echo "    $*"; else "$@"; fi
 }
 
-case "$mode" in
-lite)
-    echo "==> Copying tmux, git, and nvim-lite configs"
-    run cp tmux/.tmux.conf ~/
-    run cp git/.gitconfig ~/
-    run mkdir -p ~/.config/nvim
-    run cp -r nvim-lite/. ~/.config/nvim/
-    ;;
-full)
-    echo "==> Stopping plasmashell"
-    run systemctl --user stop plasma-plasmashell
+# Homebrew tools for the host. Candidates for baking into the custom image.
+BREW_PKGS=(neovim ripgrep fd gh tmux lua-language-server texlab)
 
-    echo "==> Copying configs"
-    run cp -r config/* ~/.config/
-    run cp -r local/* ~/.local/
-    run cp -r tmux/.tmux.conf ~/
-    run cp git/.gitconfig ~/
-    run cp -r nvim ~/.config/
-    run cp -r Theme/ ~/Pictures/
+# Distroboxes: Fedora packages, and binaries to export to ~/.local/bin.
+FEDORA_IMAGE="registry.fedoraproject.org/fedora-toolbox:$(rpm -E %fedora 2>/dev/null || echo latest)"
+LATEX_PKGS=(texlive-scheme-medium latexmk zathura zathura-pdf-mupdf)
+LATEX_BINS=(latexmk zathura)
+CDEV_PKGS=(gcc gcc-c++ gdb make clang-tools-extra)
+CDEV_BINS=(gcc g++ gdb make clangd)
+
+WALLPAPERS=~/.local/share/wallpapers
+
+# ---- portable ---------------------------------------------------------------
+
+user_configs() {
+    echo "==> Copying tmux, nvim, clang-format and scripts"
+    run cp tmux/.tmux.conf ~/
+    run mkdir -p ~/.config/nvim ~/.local/bin
+    run cp -r nvim/. ~/.config/nvim/
+    run cp clangd/.clang-format ~/
+    run cp bin/* ~/.local/bin/
+
+    echo "==> Merging git settings"
+    local key val
+    while IFS='=' read -r key val; do
+        run git config --global "$key" "$val"
+    done < <(git config --file git/.gitconfig --list)
+}
+
+nerd_font() {
+    local dir=~/.local/share/fonts/JetBrainsMonoNerd
+    if fc-list 2>/dev/null | grep -qi "JetBrainsMono Nerd"; then
+        echo "==> JetBrainsMono Nerd Font already installed"
+        return
+    fi
+    echo "==> Installing JetBrainsMono Nerd Font"
+    run mkdir -p "$dir"
+    run curl -L -o "$dir/JetBrainsMono.zip" https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
+    run unzip -o -q "$dir/JetBrainsMono.zip" -d "$dir"
+    run rm "$dir/JetBrainsMono.zip"
+    run fc-cache -f
+}
+
+warn_missing() {
+    local missing=()
+    for c in "$@"; do command -v "$c" >/dev/null || missing+=("$c"); done
+    [ ${#missing[@]} -gt 0 ] && echo "==> Not installed (use your package manager): ${missing[*]}"
+}
+
+# ---- KDE --------------------------------------------------------------------
+
+# kmerge OVERLAY TARGET: write each key of an overlay ini file into TARGET.
+# Group headers like [A][B] become nested groups. Values are unescaped the
+# way KConfig stores them (\t is a tab) and $HOME is expanded.
+kmerge() {
+    local overlay=$1 target=$2 line key val g
+    local -a groups=() args
+    while IFS= read -r line || [ -n "$line" ]; do
+        case "$line" in
+        '' | '#'*) ;;
+        '['*']')
+            line=${line#[}
+            line=${line%]}
+            IFS=$'\x1f' read -ra groups <<<"${line//][/$'\x1f'}"
+            ;;
+        *=*)
+            key=${line%%=*}
+            printf -v val '%b' "${line#*=}"
+            val=${val//\$HOME/$HOME}
+            args=()
+            for g in "${groups[@]}"; do args+=(--group "$g"); done
+            run kwriteconfig6 --file "$target" "${args[@]}" --key "$key" "$val"
+            ;;
+        esac
+    done <"$overlay"
+}
+
+# Window rules only apply once listed in [General] Order: append ours.
+kwin_rule_order() {
+    local order id
+    order=$(kreadconfig6 --file kwinrulesrc --group General --key Order)
+    for id in $(grep -oE '^\[[^]]+\]$' kde/kwinrulesrc | tr -d '[]'); do
+        case ",$order," in *",$id,"*) ;; *) order=${order:+$order,}$id ;; esac
+    done
+    run kwriteconfig6 --file kwinrulesrc --group General --key Order "$order"
+}
+
+kde_configs() {
+    local f name
+
+    echo "==> Applying Breeze Dark"
+    run plasma-apply-lookandfeel --apply org.kde.breezedark.desktop
+
+    echo "==> Copying wallpapers and Konsole profile"
+    run mkdir -p "$WALLPAPERS" ~/.local/share/konsole
+    run cp Theme/* "$WALLPAPERS"/
+    run cp konsole/* ~/.local/share/konsole/
+
+    echo "==> Merging KDE settings"
+    for f in kde/*rc; do
+        name=$(basename "$f")
+        case "$name" in
+        konsolestaterc) kmerge "$f" ~/.local/state/"$name" ;;
+        *) kmerge "$f" ~/.config/"$name" ;;
+        esac
+    done
+    kwin_rule_order
+    run gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure
+
+    echo "==> Desktop: no panels, wallpaper, notifications widget"
+    run gdbus call --session --dest org.kde.plasmashell --object-path /PlasmaShell \
+        --method org.kde.PlasmaShell.evaluateScript \
+        "$(sed "s|@WALLPAPER@|$WALLPAPERS/minecraftdirtbackground.png|" kde/desktop.js)"
+
+    echo "==> Workbench folder"
     run mkdir -p ~/Workbench
     run kwriteconfig6 --file ~/Workbench/.directory --group "Desktop Entry" --key Icon folder-script
+    run xdg-user-dirs-update --set PROJECTS ~/Workbench
+    workbench_place
+}
 
+# Add Workbench to Dolphin's Places, after the entries KDE creates.
+workbench_place() {
+    local places=~/.local/share/user-places.xbel
+    if [ ! -f "$places" ]; then
+        echo "    No Places file yet: open Dolphin once, then rerun"
+    elif ! grep -q "\"file://$HOME/Workbench\"" "$places"; then
+        run sed -i "s|</xbel>| <bookmark href=\"file://$HOME/Workbench\">\n  <title>Workbench</title>\n </bookmark>\n</xbel>|" "$places"
+    fi
+}
+
+firefox_layout() {
     echo "==> Installing Firefox layout"
-    for p in ~/.config/mozilla/firefox/*/prefs.js ~/.mozilla/firefox/*/prefs.js; do
-        [ -f "$p" ] && run cp firefox/user.js "$(dirname "$p")/"
+    local p found=
+    # Flatpak Firefox (Aurora's default) first, then a native install.
+    for p in ~/.var/app/org.mozilla.firefox/.mozilla/firefox/*/prefs.js \
+        ~/.var/app/org.mozilla.firefox/config/mozilla/firefox/*/prefs.js \
+        ~/.config/mozilla/firefox/*/prefs.js ~/.mozilla/firefox/*/prefs.js; do
+        [ -f "$p" ] && run cp firefox/user.js "$(dirname "$p")/" && found=1
     done
+    [ -z "$found" ] && echo "    No Firefox profile yet: launch Firefox once, then rerun"
+}
 
-    echo "==> Matching desktop to this machine's activity"
-    act=$(grep -m1 -oE '^[0-9a-f-]{36}' ~/.config/kactivitymanagerdrc)
-    [ -n "$act" ] && run sed -i "s/^activityId=.\+/activityId=$act/" ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+login_wallpaper() {
+    # /etc and /var are writable on an atomic system, so plasmalogin can be
+    # configured here. SDDM's wallpaper lives in /usr: leave it to the image.
+    if systemctl is-enabled plasmalogin >/dev/null 2>&1; then
+        echo "==> Setting login screen wallpaper"
+        run sudo install -Dm644 Theme/minecraftdirtbackground.png /var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
+        run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
+    else
+        echo "==> Login screen is not plasmalogin: skipping its wallpaper (set it in the custom image)"
+    fi
+}
 
-    echo "==> Fixing home paths"
-    run sed -i "s|/home/jake|$HOME|g" ~/.local/share/user-places.xbel ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/.config/kscreenlockerrc ~/.local/share/konsole/Linus.colorscheme
+# ---- dev tools --------------------------------------------------------------
 
-    echo "==> Starting plasmashell"
-    run systemctl --user start plasma-plasmashell
+brew_tools() {
+    local brew
+    brew=$(command -v brew || echo /home/linuxbrew/.linuxbrew/bin/brew)
+    if [ ! -x "$brew" ] && [ -z "$DRY" ]; then
+        echo "==> Homebrew not found: skipping ${BREW_PKGS[*]}"
+        return
+    fi
+    echo "==> Installing CLI tools with Homebrew"
+    run "$brew" install "${BREW_PKGS[@]}"
+}
 
-    echo "==> Installing dnf.conf"
-    run sudo cp dnf/dnf.conf /etc/dnf/dnf.conf
+# make_box NAME "PKGS..." "BINS..."
+make_box() {
+    local name=$1 pkgs=$2 bins=$3 b
+    echo "==> Distrobox '$name': $pkgs"
+    if ! distrobox list 2>/dev/null | grep -qw "$name"; then
+        run distrobox create --yes --name "$name" --image "$FEDORA_IMAGE"
+    fi
+    # shellcheck disable=SC2086  # pkgs and bins are word lists
+    run distrobox enter "$name" -- sudo dnf install -y $pkgs
+    for b in $bins; do
+        run distrobox enter "$name" -- distrobox-export --bin "/usr/bin/$b" --export-path "$HOME/.local/bin"
+    done
+}
 
-    echo "==> Setting login screen wallpaper"
-    run sudo install -Dm644 Theme/minecraftdirtbackground.png /var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
-    run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key Image file:///var/lib/plasmalogin/wallpapers/minecraftdirtbackground.png
+# ---- main -------------------------------------------------------------------
 
-    echo "==> Enabling RPM Fusion"
-    run sudo dnf install \
-        https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm \
-        https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
-
-    echo "==> Installing multimedia codecs"
-    run sudo dnf swap ffmpeg-free ffmpeg --allowerasing
-    run sudo dnf update @multimedia --setopt=install_weak_deps=False --exclude=PackageKit-gstreamer-plugin
-
-    echo "==> Installing packages"
-    run sudo dnf install neovim clangd gcc gdb ripgrep fd-find gvfs tmux yakuake gh
-
-    echo "==> Enabling Flathub"
-    run flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+case "$mode" in
+portable)
+    user_configs
+    nerd_font
+    warn_missing nvim tmux git rg fd curl unzip
+    echo "==> Done. nvim needs Neovim 0.12 or newer."
+    ;;
+aurora)
+    if [ ! -e /run/ostree-booted ]; then
+        echo "This is not an atomic (ostree) system. Use: $0 portable"
+        exit 1
+    fi
+    user_configs
+    nerd_font
+    run mkdir -p ~/.config/clangd
+    run cp clangd/config.yaml ~/.config/clangd/
+    kde_configs
+    firefox_layout
+    login_wallpaper
+    brew_tools
+    make_box latex "${LATEX_PKGS[*]}" "${LATEX_BINS[*]}"
+    make_box cdev "${CDEV_PKGS[*]}" "${CDEV_BINS[*]}"
 
     echo "==> Enabling sshd"
     run sudo systemctl enable --now sshd
 
-    echo "==> Installing JetBrainsMono Nerd Font"
-    run mkdir -p ~/.local/share/fonts/JetBrainsMonoNerd
-    run cd ~/.local/share/fonts/JetBrainsMonoNerd
-    run curl -LO https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.zip
-    run unzip JetBrainsMono.zip
-    run rm JetBrainsMono.zip
-    run fc-cache -fv
-    [ -z "$DRY" ] && fc-list | grep -i "JetBrainsMono Nerd"
-
-    echo "==> Done. Log out and back in to finish."
+    echo "==> Done. Log out and back in so the shortcuts take effect."
     ;;
 *)
-    echo "usage: $0 [full|lite] [dry]"
+    echo "usage: $0 [aurora|portable] [dry]"
     exit 1
     ;;
 esac

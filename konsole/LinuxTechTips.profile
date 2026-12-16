@@ -7,7 +7,6 @@ UseFontLineChararacters=false
 CursorShape=1
 
 [General]
-Command=/bin/bash
 LocalTabTitleFormat=%u@%h
 Name=LinuxTechTips
 Parent=FALLBACK/

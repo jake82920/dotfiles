@@ -1,11 +1,5 @@
 [Desktop Entry]
 DefaultProfile=LinuxTechTips.profile
 
-[General]
-ConfigVersion=1
-
 [MainWindow]
 MenuBar=Disabled
-
-[UiSettings]
-ColorScheme=

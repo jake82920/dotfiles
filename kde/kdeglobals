@@ -1,0 +1,13 @@
+# Colors and theme come from Breeze Dark (setup.sh applies it).
+
+[General]
+TerminalApplication=konsole
+TerminalService=org.kde.konsole.desktop
+
+[KFileDialog Settings]
+Breadcrumb Navigation=false
+Show Inline Previews=true
+Show hidden files=true
+Sort by=Date
+Sort reversed=true
+View Style=DetailTree

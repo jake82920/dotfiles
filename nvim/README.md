@@ -1,28 +1,19 @@
-# NEOVIM SETUP GUIDE
+# Neovim
 
-Beyond this directory, NVIM requires:
-- LSP Servers
-    - clangd
-    - lf
-    - lua-language-server
-    - texlab
-- LaTeX toolchain
-    - latexmk
-    - vim-latex
-    - texlive
-    - and any other desired packages
-- ripgrep and fd-find
+Needs Neovim 0.12 or newer (for `vim.pack`), ripgrep and fd. On Aurora,
+`setup.sh` gets these from Homebrew.
 
-## TROUBLESHOOTING
+Language servers start only when installed, so the same config works on any
+machine:
 
-### NVIM needs to be version >= 0.12
+| Server | Provides | On Aurora |
+|---|---|---|
+| lua-language-server | Lua | Homebrew |
+| texlab | LaTeX | Homebrew |
+| clangd | C, C++, CUDA | distrobox `cdev` |
+| lf | Lingua Franca | `java` plus the jar in `~/.local/share/nvim/lf-lsp/` |
 
-If not included in default repositories:
-- download neovim tarball from github
-- extract to /opt/nvim
-- use `ln -s` to create a symlink from the nvim binary onto path
+vimtex compiles with `latexmk` and views with `zathura`, both from the
+`latex` distrobox.
 
-### Checking package status
-
-:checkhealth <plugin_name>
-
+Check a plugin with `:checkhealth <plugin_name>`.

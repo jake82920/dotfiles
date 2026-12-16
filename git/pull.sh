@@ -1,4 +1,4 @@
-#!/sbin/bash
+#!/usr/bin/env bash
 
 cd ~/Workbench/AcademicRepo
 git pull

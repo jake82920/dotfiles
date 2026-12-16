@@ -1,0 +1,32 @@
+# Only shortcuts that differ from KDE's defaults: current,default,name.
+
+[ksmserver]
+# Meta+L is Quick Tile Right
+Lock Session=Screensaver,Screensaver\tMeta+L,Lock Session
+
+[kwin]
+Switch One Desktop Down=Meta+Ctrl+J\tMeta+Ctrl+Down,Meta+Ctrl+Down,Switch One Desktop Down
+Switch One Desktop Up=Meta+Ctrl+K\tMeta+Ctrl+Up,Meta+Ctrl+Up,Switch One Desktop Up
+Switch One Desktop to the Left=Meta+Ctrl+H\tMeta+Ctrl+Left,Meta+Ctrl+Left,Switch One Desktop to the Left
+Switch One Desktop to the Right=Meta+Ctrl+L\tMeta+Ctrl+Right,Meta+Ctrl+Right,Switch One Desktop to the Right
+Window Close=Alt+F4\tMeta+Shift+Q,Alt+F4,Close Window
+Window Maximize=Meta+Shift+K\tMeta+Shift+Up,Meta+PgUp,Maximize Window
+Window Minimize=Meta+PgDown\tMeta+Shift+J\tMeta+Shift+Down,Meta+PgDown,Minimize Window
+Window One Desktop to the Left=Meta+Shift+H\tMeta+Ctrl+Shift+Left,Meta+Ctrl+Shift+Left,Window One Desktop to the Left
+Window One Desktop to the Right=Meta+Shift+L\tMeta+Ctrl+Shift+Right,Meta+Ctrl+Shift+Right,Window One Desktop to the Right
+Window Quick Tile Bottom=Meta+J\tMeta+Down,Meta+Down,Quick Tile Window to the Bottom
+Window Quick Tile Left=Meta+H\tMeta+Left,Meta+Left,Quick Tile Window to the Left
+Window Quick Tile Right=Meta+L\tMeta+Right,Meta+Right,Quick Tile Window to the Right
+Window Quick Tile Top=Meta+K\tMeta+Up,Meta+Up,Quick Tile Window to the Top
+
+[plasmashell]
+# Meta opens KRunner instead (there is no panel or launcher)
+activate application launcher=Alt+F1,Meta\tAlt+F1,Activate Application Launcher
+next activity=Meta+A,none,Walk through activities
+previous activity=Meta+Shift+A,none,Walk through activities (Reverse)
+
+[services][org.kde.krunner.desktop]
+_launch=Meta\tSearch\tAlt+Space\tAlt+F2
+
+[services][org.kde.konsole.desktop]
+_launch=F12\tCtrl+Alt+T
