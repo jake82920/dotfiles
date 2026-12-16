@@ -38,6 +38,8 @@ run cp -r config/* ~/.config/
 run cp -r local/* ~/.local/
 run cp tmux/.tmux.conf ~/
 run cp -r nvim ~/.config/
+run mkdir -p ~/.bashrc.d
+run cp bash/editor.sh ~/.bashrc.d/
 run cp -r Theme/ ~/Pictures/
 run mkdir -p ~/Workbench
 # Workbench replaces the default Projects folder; rmdir only removes it if empty.
@@ -75,6 +77,7 @@ run sudo kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wall
 echo "==> Setting git identity"
 run git config --global user.name jake82920
 run git config --global user.email 137302030+jake82920@users.noreply.github.com
+run git config --global core.editor nvim
 
 echo "==> Enabling sshd"
 run sudo systemctl enable --now sshd
